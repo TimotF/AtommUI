@@ -12,6 +12,17 @@ const dialog=ref<HTMLDialogElement|null>(null);
 function bindDialog(element:unknown){if(props.native)dialog.value=element as HTMLDialogElement|null;}
 const titleId=`au-dialog-title-${id}`,textId=`au-dialog-text-${id}`;
 const requestClose=()=>emit('update:modelValue',false);
+function wrapTab(event:KeyboardEvent){
+ const modal=dialog.value;
+ if(!modal?.open||event.key!=='Tab'||event.defaultPrevented)return;
+ const candidates=modal.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,summary,[contenteditable],[tabindex]');
+ const controls=[...candidates].filter(element=>element.tabIndex>=0&&!element.matches(':disabled')&&!element.closest('[inert]')&&element.getClientRects().length&&getComputedStyle(element).visibility==='visible');
+ const first=controls[0],last=controls.at(-1),active=modal.ownerDocument.activeElement;
+ if(!first||(event.shiftKey?active===first:active===last)||!controls.includes(active as HTMLElement)){
+  event.preventDefault();
+  (event.shiftKey?last:first)?.focus();
+ }
+}
 let pressedBackdrop=false;
 const bindings=computed(()=>props.native?{
  class:[classes.value,'au-dialog-native'],
@@ -22,6 +33,7 @@ const bindings=computed(()=>props.native?{
  opacity:props.framed?.7:undefined,transition:props.framed?false:undefined,contentClass:classes.value,
 });
 const listeners=computed(()=>props.native?{
+ keydown:wrapTab,
  cancel(event:Event){event.preventDefault();if(!props.persistent)requestClose();},
  close(){if(props.modelValue&&!dialog.value?.open)requestClose();},
  pointerdown(event:PointerEvent){pressedBackdrop=event.target===dialog.value;},
