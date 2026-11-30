@@ -532,6 +532,11 @@ lightly tinted physical acrylic material (transmission, IOR 1.49, thickness in m
 without wood textures. Switching back restores the previous wood/solid behavior.
 This preview-only choice never alters fabrication SVGs. Consumers supply their translated label.
 
+`gold-mirror-acrylic` is a separate preview material for both the picker and
+`PreviewStage.setAppearance`. It shows a polished gold reflection on the broad
+surfaces and a lightly tinted translucent acrylic edge. Clear acrylic remains
+available as `acrylic`.
+
 ### Illustrated action card (0.33.0, unpublished preview)
 
 `AuExampleCard appearance="action"` opts into an illustrated action card.

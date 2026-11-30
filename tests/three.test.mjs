@@ -138,13 +138,18 @@ test('content replacement rebases zoom and clipping while preserving even an out
 
 test('acrylic uses physical optics, no wood maps, and restores wood/solid without stale maps',async()=>{
  const THREE=await import('three'),{PreviewStage}=await import('../dist/three.js');let finishWood,loads=0,frames=0;
- const woodMap=new THREE.Texture(),stage={disposed:false,appearanceRevision:0,dimensions:{thickness:4},face:new THREE.MeshPhysicalMaterial(),edge:new THREE.MeshPhysicalMaterial(),edgeTexture:new THREE.Texture(),materialLibrary:{get(){loads++;return{ready:new Promise(r=>finishWood=r),color:woodMap,normal:new THREE.Texture(),roughness:new THREE.Texture()};}},invalidate(){frames++;}};
+ const woodMap=new THREE.Texture(),environment=new THREE.Texture(),stage={disposed:false,appearanceRevision:0,dimensions:{thickness:4},environment:{texture:environment},face:new THREE.MeshPhysicalMaterial(),edge:new THREE.MeshPhysicalMaterial(),edgeTexture:new THREE.Texture(),materialLibrary:{get(){loads++;return{ready:new Promise(r=>finishWood=r),color:woodMap,normal:new THREE.Texture(),roughness:new THREE.Texture()};}},invalidate(){frames++;}};
  const set=value=>PreviewStage.prototype.setAppearance.call(stage,{material:value,color:'#224466'});
  set('pine');set('acrylic');finishWood(true);await Promise.resolve();
  assert.equal(loads,1);assert.equal(stage.face.transmission,.86);assert.equal(stage.face.ior,1.49);assert.equal(stage.face.thickness,4);assert.equal(stage.face.map,null);assert.equal(stage.face.normalMap,null);assert.equal(stage.edge.map,null);assert.equal(stage.face.clearcoat,1);
+ set('pine');set('gold-mirror-acrylic');finishWood(true);await Promise.resolve();
+ assert.equal(stage.face.metalness,1);assert.equal(stage.face.transmission,0);assert.equal(stage.face.color.getHexString(),'efc664');assert(stage.face.roughness<.12);assert.equal(stage.face.map,null);assert.equal(stage.edge.map,null);
+ assert.equal(stage.face.envMap,environment);assert(stage.face.envMapIntensity>1);
+ assert.equal(stage.edge.metalness,0);assert(stage.edge.transmission>0);assert.equal(stage.edge.thickness,4);
+ set('acrylic');assert.equal(stage.face.metalness,0);assert.equal(stage.face.envMap,null);assert.equal(stage.face.transmission,.86);assert.equal(stage.edge.transmission,.86);
  set('solid');assert.equal(stage.face.transmission,0);assert.equal(stage.face.clearcoat,0);assert.equal(stage.face.thickness,0);assert.equal(stage.face.color.getHexString(),'224466');assert.equal(stage.face.roughness,.45);
  set('pine');finishWood(true);await Promise.resolve();assert.equal(stage.face.transmission,0);assert.equal(stage.face.map,woodMap);assert.equal(stage.edge.map,stage.edgeTexture);assert(frames>0);
- for(const resource of [stage.face,stage.edge,stage.edgeTexture,woodMap])resource.dispose();
+ for(const resource of [stage.face,stage.edge,stage.edgeTexture,woodMap,environment])resource.dispose();
 });
 
 test('flat SVG artwork preserves counters, physical strokes and filled transforms without adding relief',async()=>{

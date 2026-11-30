@@ -138,9 +138,11 @@ test('file dropzone exposes one named native file action with disabled/loading/e
  const blocked=await render(h(AuFileDropzone,{...base,loading:true,error:'Choose a PNG'}));assert.match(blocked,/aria-busy="true"/);assert.match(blocked,/<button[^>]*disabled/);assert.match(blocked,/<input[^>]*disabled/);assert.match(blocked,/aria-describedby="image-hint image-error"/);assert.match(blocked,/role="alert"/);
 });
 
-test('acrylic material has its own thumbnail and preserves translated picker semantics',async()=>{
+test('clear and gold mirror acrylic have distinct thumbnails and accessible selection states',async()=>{
  const {AuMaterialPicker,AuMaterialThumbnail}=await import('../dist/atomm-ui.js');
- const html=await render(h(AuMaterialPicker,{label:'Matériau',modelValue:'acrylic',appearance:'surface',items:[{value:'pine',material:'pine',title:'Bois'},{value:'acrylic',material:'acrylic',title:'Acrylique'}]}));
- assert.match(html,/aria-label="Acrylique"/);assert.match(html,/aria-pressed="true"/);
+ const html=await render(h(AuMaterialPicker,{label:'Matériau',modelValue:'gold-mirror-acrylic',appearance:'surface',items:[{value:'pine',material:'pine',title:'Bois'},{value:'acrylic',material:'acrylic',title:'Acrylique'},{value:'gold-mirror-acrylic',material:'gold-mirror-acrylic',title:'Acrylique miroir doré'}]}));
+ assert.match(html,/<button\b(?=[^>]*aria-label="Acrylique")(?=[^>]*aria-pressed="false")[^>]*>/);
+ assert.match(html,/<button\b(?=[^>]*aria-label="Acrylique miroir doré")(?=[^>]*aria-pressed="true")[^>]*>/);
  const thumbnail=await render(h(AuMaterialThumbnail,{material:'acrylic'}));assert.doesNotMatch(thumbnail,/<image/);assert.match(thumbnail,/fill-opacity=".65"/);
+ const mirror=await render(h(AuMaterialThumbnail,{material:'gold-mirror-acrylic'}));assert.doesNotMatch(mirror,/<image/);assert.match(mirror,/#dbad4e/);
 });

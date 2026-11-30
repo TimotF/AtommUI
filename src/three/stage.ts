@@ -208,24 +208,33 @@ export class PreviewStage {
     if (this.disposed) return;
     const revision = ++this.appearanceRevision;
     const acrylic = appearance.material === 'acrylic';
+    const goldMirror = appearance.material === 'gold-mirror-acrylic';
     const solid = appearance.material === 'solid';
     const kind = appearance.material === 'walnut' ? 'walnut' : 'pine', surface = materialSurfaces[kind];
-    // Reset every optical property when leaving acrylic. Geometry and camera stay intact.
+    // Reset every optical property when switching materials. Geometry and camera stay intact.
     for (const material of [this.face, this.edge]) {
-      material.metalness = 0; material.transmission = acrylic ? .86 : 0;
-      material.ior = 1.49; material.thickness = acrylic ? this.dimensions?.thickness ?? 3 : 0;
-      material.clearcoat = acrylic ? 1 : 0; material.clearcoatRoughness = .08;
-      material.attenuationColor.set('#c9e7ed'); material.attenuationDistance = acrylic ? 120 : Infinity;
+      const goldFace = goldMirror && material === this.face;
+      const acrylicEdge = goldMirror && material === this.edge;
+      material.metalness = goldFace ? 1 : 0;
+      material.transmission = acrylic ? .86 : acrylicEdge ? .7 : 0;
+      material.ior = 1.49;
+      material.thickness = material.transmission > 0 ? this.dimensions?.thickness ?? 3 : 0;
+      material.clearcoat = acrylic || goldMirror ? 1 : 0;
+      material.clearcoatRoughness = .08;
+      material.attenuationColor.set(acrylicEdge ? '#f6dfac' : '#c9e7ed');
+      material.attenuationDistance = material.transmission > 0 ? 120 : Infinity;
     }
-    this.face.color.set(solid ? appearance.color : acrylic ? '#e5f4f6' : surface.fallback);
+    this.face.color.set(solid ? appearance.color : acrylic ? '#e5f4f6' : goldMirror ? '#efc664' : surface.fallback);
+    this.face.envMap = goldMirror ? this.environment.texture : null;
+    this.face.envMapIntensity = goldMirror ? 1.25 : 1;
     this.face.map = this.face.bumpMap = this.face.normalMap = this.face.roughnessMap = null;
-    this.face.roughness = acrylic ? .12 : solid ? .45 : .95; this.face.needsUpdate = true;
-    this.edge.map = solid || acrylic ? null : this.edgeTexture;
-    this.edge.color.set(solid ? appearance.color : acrylic ? '#b5dce4' : '#ffffff').multiplyScalar(solid ? .7 : 1);
-    this.edge.roughness = acrylic ? .16 : .95;
+    this.face.roughness = goldMirror ? .085 : acrylic ? .12 : solid ? .45 : .95; this.face.needsUpdate = true;
+    this.edge.map = solid || acrylic || goldMirror ? null : this.edgeTexture;
+    this.edge.color.set(solid ? appearance.color : acrylic ? '#b5dce4' : goldMirror ? '#e5ce92' : '#ffffff').multiplyScalar(solid ? .7 : 1);
+    this.edge.roughness = acrylic || goldMirror ? .16 : .95;
     this.edge.needsUpdate = true;
     this.invalidate();
-    if (solid || acrylic) return;
+    if (solid || acrylic || goldMirror) return;
     const maps = this.materialLibrary.get(kind);
     void maps.ready.then(ready => {
       // A late image decode must not replace a newer material or revive a disposed stage.
@@ -242,7 +251,9 @@ export class PreviewStage {
     this.assemblyBounds=undefined;
     this.content.scale.y=this.overlay.scale.y=-1;
     this.clear(); this.dimensions = { ...size }; this.rebuilds++;
-    if (this.face.transmission > 0) this.face.thickness = this.edge.thickness = size.thickness;
+    for (const material of [this.face, this.edge]) {
+      if (material.transmission > 0) material.thickness = size.thickness;
+    }
     for (const data of meshes) {
       const geometry = geometryFromPreview(data);
       this.content.add(new THREE.Mesh(geometry, data.engraved ? this.engraving : [this.face, this.edge]));
