@@ -178,3 +178,21 @@ test('compact slider paints both tracks at 3px without shrinking the pointer tar
   }
  }
 });
+
+
+test('standard layout uses the documented collapse plate, cancel button and narrow scene height', async ({page}) => {
+  await page.setViewportSize({width:1280,height:850});
+  await page.goto('/?review-controls&progress');
+  const collapse = page.locator('#review-collapse');
+  await expect(collapse).toHaveCSS('width','24px');
+  await expect(collapse).toHaveCSS('height','24px');
+  await expect(collapse).toHaveCSS('border-radius','4px');
+  await expect(page.locator('#review-progress-cancel')).toHaveCSS('height','28px');
+  await collapse.click();
+  await expect(page.locator('#review-expand')).toHaveCSS('height','40px');
+  await expect(page.locator('#review-expand')).toBeFocused();
+  await page.setViewportSize({width:390,height:850});
+  await expect(page.locator('.au-stage')).toHaveCSS('height','442px');
+  await page.locator('#review-expand').click();
+  await expect(collapse).toBeFocused();
+});

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { AuRoot, AuAlert, AuFieldGroups, AuFieldGroup, AuExampleCard, AuSwitch, AuTextField, AuLayout, AuTipsButton, AuDialog, AuButton, AuCard, AuNumericField, AuSceneControls, AuOnboardingCard, AuTabs, AuSegmentedControl, AuActionMenu } from '@timotf/atomm-ui';
+import { AuRoot, AuAlert, AuFieldGroups, AuFieldGroup, AuExampleCard, AuSwitch, AuTextField, AuLayout, AuTipsButton, AuDialog, AuButton, AuCard, AuNumericField, AuSceneControls, AuOnboardingCard, AuTabs, AuSegmentedControl, AuActionMenu, AuProgress } from '@timotf/atomm-ui';
 const query=new URLSearchParams(location.search), tabCount=Number(query.get('tabs')??0), view=ref('sliceform'), segmented=query.has('segmented'), parameterChoice=ref('first');
 const views=[{value:'source',title:'Source model',compactTitle:'Model'},{value:'sliceform',title:'Assembly preview',compactTitle:'3D'},{value:'pages',title:'SVG',compactTitle:'SVG'}];
 const previewViews=segmented ? [{value:'sliceform',title:'3D'},{value:'pages',title:'SVG'}] : views.slice(tabCount===2?1:0);
@@ -14,6 +14,7 @@ const open=ref(false), collapsed=ref(false), dock=ref<HTMLElement|null>(null), d
     <template #lead-actions><AuButton id="review-header-action" ghost>Help</AuButton></template>
     <template #lead><p class="review-caption">Shared control review</p></template>
     <template #stage>
+      <AuProgress v-if="query.has('progress')" id="review-progress" label="Calculating" :value="42" cancel-label="Cancel" />
       <component :is="segmented?AuSegmentedControl:AuTabs" v-if="tabCount" id="review-tabs" class="au-preview-views" v-model="view" label="Views" :items="previewViews" />
       <AuTipsButton id="review-tips" label="Tips" :active="open" @click="open=true" />
       <div ref="dock" id="review-zoom-dock" class="review-zoom-dock" />

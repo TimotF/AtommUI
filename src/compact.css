@@ -79,10 +79,10 @@
 :is(.au-root.au-profile-compact, .au-overlay.au-profile-compact) .v-field__input { padding-inline: var(--au-space-8); }
 :is(.au-root.au-profile-compact, .au-overlay.au-profile-compact) .au-help-trigger { border-radius: 50%; }
 
-/* Progress cancellation is a regular compact action, not a 28px input. */
+/* The progress row uses the 28px cancellation button from the layout. */
 :is(.au-root.au-profile-compact, .au-overlay.au-profile-compact) .au-progress-heading .au-button {
-  height: var(--au-control-height);
-  min-height: var(--au-control-height);
+  height: 28px;
+  min-height: 28px;
 }
 
 :is(.au-root.au-profile-compact, .au-overlay.au-profile-compact) :is(.v-tabs,.au-segmented-control,.v-btn-toggle) {
