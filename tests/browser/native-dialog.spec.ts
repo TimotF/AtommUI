@@ -53,3 +53,43 @@ test('Tab and Shift+Tab stay inside a native dialog embedded in a host',async({p
  await expect(dialog).toHaveCount(0);
  await expect(trigger).toBeFocused();
 });
+
+test('a scrollable text body stays in the native dialog tab order',async({page},testInfo)=>{
+ await page.goto('/tests/fixtures/review.html');
+ await page.setContent('<button>Host before</button><iframe title="Generator" src="/tests/fixtures/review.html?native-dialog&long-dialog" width="1000" height="420"></iframe><button>Host after</button>');
+ const embedded=page.frameLocator('iframe');
+ const trigger=embedded.getByRole('button',{name:'Dialog',exact:true});
+ await trigger.press('Enter');
+ const dialog=embedded.locator('dialog:modal');
+ const first=dialog.getByRole('button',{name:'Close dialog'}),body=dialog.locator('.au-dialog-body');
+ const restart=dialog.getByRole('button',{name:'Restart guide'}),last=dialog.getByRole('button',{name:'Continue'});
+ await expect(first).toBeFocused();
+ expect(await body.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);
+ await page.keyboard.press('Tab');
+ await expect(body).toBeFocused();
+ await page.keyboard.press('PageDown');
+ await expect.poll(()=>body.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+ for(const target of [restart,last,first]){
+  await page.keyboard.press('Tab');
+  await expect(target).toBeFocused();
+  if(target===restart)await page.screenshot({path:testInfo.outputPath('dialog-footer-focus.png')});
+ }
+ for(const target of [last,restart,body,first]){
+  await page.keyboard.press('Shift+Tab');
+  await expect(target).toBeFocused();
+ }
+ await page.keyboard.press('Escape');
+ await expect(dialog).toHaveCount(0);
+ await expect(trigger).toBeFocused();
+ await page.locator('iframe').evaluate(element=>element.setAttribute('height','1800'));
+ await trigger.press('Enter');
+ await expect(first).toBeFocused();
+ expect(await body.evaluate(element=>element.scrollHeight===element.clientHeight)).toBe(true);
+ await page.keyboard.press('Tab');
+ await expect(restart).toBeFocused();
+ await page.keyboard.press('Tab');
+ await expect(last).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(dialog).toHaveCount(0);
+ await expect(trigger).toBeFocused();
+});

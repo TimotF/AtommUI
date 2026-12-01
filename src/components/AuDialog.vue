@@ -9,16 +9,24 @@ const emit=defineEmits<{'update:modelValue':[value:boolean]}>();
 const compact=inject(compactProfileKey,()=>false),id=useId();
 const classes=computed(()=>['au-overlay','au-dialog-overlay',compact()?'au-profile-compact':''].filter(Boolean).join(' '));
 const dialog=ref<HTMLDialogElement|null>(null);
+const scrollBody=ref<HTMLElement|null>(null);
 function bindDialog(element:unknown){if(props.native)dialog.value=element as HTMLDialogElement|null;}
 const titleId=`au-dialog-title-${id}`,textId=`au-dialog-text-${id}`;
 const requestClose=()=>emit('update:modelValue',false);
 function wrapTab(event:KeyboardEvent){
  const modal=dialog.value;
  if(!modal?.open||event.key!=='Tab'||event.defaultPrevented)return;
+ // Browsers can add an implicit tab stop for overflowing text. Make it
+ // explicit so the focus trap and the native tab order agree after resizing.
+ const body=scrollBody.value;
+ if(body){
+  if(body.scrollHeight>body.clientHeight)body.tabIndex=0;
+  else body.removeAttribute('tabindex');
+ }
  const candidates=modal.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,summary,[contenteditable],[tabindex]');
  const controls=[...candidates].filter(element=>element.tabIndex>=0&&!element.matches(':disabled')&&!element.closest('[inert]')&&element.getClientRects().length&&getComputedStyle(element).visibility==='visible');
  const first=controls[0],last=controls.at(-1),active=modal.ownerDocument.activeElement;
- if(!first||(event.shiftKey?active===first:active===last)||!controls.includes(active as HTMLElement)){
+ if(!first||(event.shiftKey?active===first:active===last)||active===modal||!modal.contains(active)){
   event.preventDefault();
   (event.shiftKey?last:first)?.focus();
  }
@@ -55,7 +63,7 @@ watch(()=>props.modelValue,(open,wasOpen)=>{
  <component :is="native?'dialog':VDialog" :ref="bindDialog" v-bind="bindings" :aria-labelledby="titleId" :aria-describedby="text?textId:undefined" v-on="listeners">
   <section v-if="framed&&(!native||modelValue)" class="au-dialog-card au-dialog-card-framed">
    <header class="au-dialog-header"><h2 :id="titleId">{{title}}</h2><AuIcon class="au-dialog-info" :size="20" path="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 6v5m0-8v.2" /><AuButton v-if="closeLabel" class="au-dialog-close" icon :aria-label="closeLabel" @click="requestClose"><AuIcon path="m4 4 8 8M12 4l-8 8" /></AuButton></header>
-   <div v-if="!native||text||$slots.default" class="au-dialog-body"><p v-if="text" :id="textId">{{text}}</p><slot /></div>
+   <div v-if="!native||text||$slots.default" ref="scrollBody" class="au-dialog-body"><p v-if="text" :id="textId">{{text}}</p><slot /></div>
    <footer v-if="$slots.actions" class="au-dialog-actions"><slot name="actions" /></footer>
   </section>
   <section v-else-if="!framed&&(!native||modelValue)" class="au-dialog-card">
