@@ -75,6 +75,26 @@ test('guide placement stays inside narrow viewports and rejects hidden or invali
   for(const target of [{left:NaN,right:10,top:0,bottom:10},{left:10,right:0,top:0,bottom:10},{left:0,right:20,top:800,bottom:820}]) assert.equal(positionOnboarding(target,{width:390,height:720},200),null);
 });
 
+test('guide placement leaves room for the touch beacon on each side', () => {
+  const cases = [
+    {target: {left:20,right:80,top:200,bottom:240}, viewport:{width:720,height:800}, arrow:'left'},
+    {target: {left:620,right:690,top:200,bottom:240}, viewport:{width:720,height:800}, arrow:'right'},
+    {target: {left:24,right:288,top:8,bottom:28}, viewport:{width:320,height:800}, arrow:'top'},
+    {target: {left:24,right:288,top:532,bottom:580}, viewport:{width:320,height:800}, arrow:'bottom'},
+  ];
+  for (const {target, viewport, arrow} of cases) {
+    const height = 180;
+    const position = positionOnboarding(target, viewport, height);
+    assert.equal(position.arrow, arrow);
+    const {left, top, width, beaconLeft, beaconTop} = position;
+    const outside = left >= beaconLeft + 22 || left + width <= beaconLeft - 22 ||
+      top >= beaconTop + 22 || top + height <= beaconTop - 22;
+    assert.ok(outside, `card facing ${arrow} overlaps the beacon`);
+    assert.ok(beaconLeft >= 22 && beaconLeft <= viewport.width - 22);
+    assert.ok(beaconTop >= 22 && beaconTop <= viewport.height - 22);
+  }
+});
+
 
 test('history controls expose independent action availability, safe copy and instance IDs', async () => {
  const labels={label:'History',undoLabel:'Undo <img>',redoLabel:'Redo'};

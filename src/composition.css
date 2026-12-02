@@ -53,7 +53,7 @@ button.au-group-heading-line:focus-visible { outline: 2px solid var(--color-stro
 .au-onboarding-position[data-arrow=right]::before { right: -5px; top: calc(var(--au-tip-arrow-offset) - 5px); border-bottom: 0; border-left: 0; }
 .au-onboarding-position[data-arrow=top]::before { top: -5px; left: calc(var(--au-tip-arrow-offset) - 5px); border-bottom: 0; border-right: 0; }
 .au-onboarding-position[data-arrow=bottom]::before { bottom: -5px; left: calc(var(--au-tip-arrow-offset) - 5px); border-top: 0; border-left: 0; }
-.au-onboarding-beacon { position: fixed; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; cursor: pointer; }
+.au-onboarding-beacon { position: fixed; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px; padding: 0; border: 0; border-radius: 6px; background: transparent; pointer-events: auto; cursor: pointer; }
 .au-onboarding-beacon > span { width: 9px; height: 9px; border-radius: 50%; background: var(--color-brand-default); box-shadow: 0 0 0 4px color-mix(in srgb,var(--color-brand-default) 12%,transparent); }
 .au-onboarding-beacon:focus-visible { outline: 2px solid var(--color-stroke-active); outline-offset: 1px; }
 .au-onboarding-halo { position: fixed; width: 16px; height: 16px; border: 1px solid var(--color-brand-default); border-radius: 50%; opacity: .35; }
