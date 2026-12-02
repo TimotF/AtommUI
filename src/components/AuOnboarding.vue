@@ -33,7 +33,9 @@ function position() {
   frame = 0; const el = target();
   modalOpen.value = !!document.querySelector('dialog[open], .v-overlay--active.v-menu, .v-overlay--active.v-dialog');
   if (el) { const rect = el.getBoundingClientRect(); highlight.value = { left: Math.max(2, rect.left - 3), top: Math.max(2, rect.top - 3), width: Math.min(rect.width + 6, innerWidth - 4), height: Math.min(rect.height + 6, innerHeight - 4), radius: getComputedStyle(el).borderRadius }; }
-  geometry.value = el ? positionOnboarding(el.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, cardHost.value?.offsetHeight ?? 210) : null;
+  const card = cardHost.value?.firstElementChild as HTMLElement | null | undefined;
+  const height = card ? card.scrollHeight + card.offsetHeight - card.clientHeight : 210;
+  geometry.value = el ? positionOnboarding(el.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, height) : null;
 }
 function queue() { if (!frame) frame = requestAnimationFrame(position); }
 function pause() { clearTimeout(closeTimer); closeTimer = undefined; }
@@ -84,7 +86,7 @@ onBeforeUnmount(() => { restoreFocus(); pause(); clearTimeout(toastTimer); cance
       <div v-if="open" class="au-onboarding-target" :style="{left: `${highlight.left}px`, top: `${highlight.top}px`, width: `${highlight.width}px`, height: `${highlight.height}px`, borderRadius: highlight.radius}" />
       <button class="au-onboarding-beacon" type="button" :aria-label="`${label} : ${step.title}`" :style="{ left: `${geometry.beaconLeft}px`, top: `${geometry.beaconTop}px` }" @click="emit('update:open', !open)"><span /></button>
       <div v-if="open" class="au-onboarding-halo" :style="{ left: `${geometry.beaconLeft - 8}px`, top: `${geometry.beaconTop - 8}px` }" />
-      <div v-if="open" ref="cardHost" class="au-onboarding-position" :data-arrow="geometry.arrow" :style="{ left: `${geometry.left}px`, top: `${geometry.top}px`, width: `${geometry.width}px`, '--au-tip-arrow-offset': `${geometry.arrowOffset}px` }" @mouseenter="pause" @mouseleave="resume" @focusin="pause" @focusout="() => nextTick(resume)">
+      <div v-if="open" ref="cardHost" class="au-onboarding-position" :data-arrow="geometry.arrow" :style="{ left: `${geometry.left}px`, top: `${geometry.top}px`, width: `${geometry.width}px`, '--au-tip-arrow-offset': `${geometry.arrowOffset}px`, '--au-tip-max-height': geometry.maxHeight === undefined ? undefined : `${geometry.maxHeight}px` }" @mouseenter="pause" @mouseleave="resume" @focusin="pause" @focusout="() => nextTick(resume)">
         <AuOnboardingCard :title="step.title" :text="step.text" :label="label" :close-label="closeLabel" :next-label="nextLabel" :hide-label="hideLabel" @close="close" @next="next" @hide="hide" />
       </div>
     </div>

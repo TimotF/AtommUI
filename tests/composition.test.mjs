@@ -98,6 +98,18 @@ test('guide placement leaves room for the touch beacon on each side', () => {
   }
 });
 
+test('a long guide card scrolls below the highlighted preview in a short window', () => {
+  const { top, maxHeight, arrow } = positionOnboarding(
+    { left:0, right:320, top:0, bottom:276 },
+    { width:320, height:480 },
+    216,
+  );
+  assert.equal(arrow, 'top');
+  assert.ok(top >= 276);
+  assert.ok(maxHeight >= 96 && maxHeight < 216);
+  assert.equal(top + maxHeight, 468);
+});
+
 
 test('history controls expose independent action availability, safe copy and instance IDs', async () => {
  const labels={label:'History',undoLabel:'Undo <img>',redoLabel:'Redo'};

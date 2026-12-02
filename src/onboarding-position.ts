@@ -35,8 +35,14 @@ export function positionOnboarding(target: OnboardingRect, viewport: { width: nu
     bottom: { left: cx - width / 2, top: bottomEdge, free: viewport.height - margin - bottomEdge },
     top: { left: cx - width / 2, top: topEdge - safeHeight, free: topEdge - margin },
   };
-  const side = preference.find(side => positions[side].free >= (side === 'left' || side === 'right' ? width : safeHeight)) ?? [...preference].sort((a, b) => positions[b].free - positions[a].free)[0];
-  const left = clamp(positions[side].left, margin, viewport.width - width - margin), top = clamp(positions[side].top, margin, viewport.height - safeHeight - margin);
+  const adjacent = preference.find(side => positions[side].free >= (side === 'left' || side === 'right' ? width : safeHeight));
+  const vertical = positions.top.free > positions.bottom.free ? 'top' : 'bottom';
+  // Give a long card its own scrolling area in short windows before allowing it to cover the target.
+  const maxHeight = !adjacent && positions[vertical].free >= 96 ? positions[vertical].free : undefined;
+  const side = adjacent ?? (maxHeight ? vertical : [...preference].sort((a, b) => positions[b].free - positions[a].free)[0]);
+  const cardHeight = maxHeight ?? safeHeight;
+  const preferredTop = side === 'top' ? topEdge - cardHeight : positions[side].top;
+  const left = clamp(positions[side].left, margin, viewport.width - width - margin), top = clamp(preferredTop, margin, viewport.height - cardHeight - margin);
   const facing = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' } as const;
-  return { left, top, width, arrow: facing[side], arrowOffset: side === 'left' || side === 'right' ? clamp(cy - top, 16, safeHeight - 16) : clamp(cx - left, 16, width - 16), beaconLeft, beaconTop };
+  return { left, top, width, maxHeight, arrow: facing[side], arrowOffset: side === 'left' || side === 'right' ? clamp(cy - top, 16, cardHeight - 16) : clamp(cx - left, 16, width - 16), beaconLeft, beaconTop };
 }

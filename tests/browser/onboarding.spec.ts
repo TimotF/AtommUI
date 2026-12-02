@@ -28,3 +28,22 @@ for (const hasTouch of [false, true]) {
     }
   });
 }
+
+test('a short window keeps the anchored control clear and the guide actions reachable', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto('/?harmonisation');
+    await page.getByRole('button', { name: 'Me guider' }).tap();
+    await page.addStyleTag({ content: '#demo-settings { position:fixed; inset:0 12px auto; height:272px; }' });
+    const dialog = page.getByRole('dialog');
+    await expect.poll(() => dialog.evaluate(element => ({
+      scrollable: element.scrollHeight > element.clientHeight,
+      outside: element.getBoundingClientRect().top >= document.getElementById('demo-settings')!.getBoundingClientRect().bottom,
+    }))).toEqual({scrollable:true, outside:true});
+    await dialog.getByRole('button', { name: 'Compris', exact: true }).tap();
+    await expect(page.locator('[data-step="appearance"]')).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
