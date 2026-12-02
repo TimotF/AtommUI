@@ -90,6 +90,9 @@ test('guide placement leaves room for the touch beacon on each side', () => {
     const outside = left >= beaconLeft + 22 || left + width <= beaconLeft - 22 ||
       top >= beaconTop + 22 || top + height <= beaconTop - 22;
     assert.ok(outside, `card facing ${arrow} overlaps the beacon`);
+    const outsideTarget = target.left >= beaconLeft + 22 || target.right <= beaconLeft - 22 ||
+      target.top >= beaconTop + 22 || target.bottom <= beaconTop - 22;
+    assert.ok(outsideTarget, `beacon overlaps the highlighted control when the card faces ${arrow}`);
     assert.ok(beaconLeft >= 22 && beaconLeft <= viewport.width - 22);
     assert.ok(beaconTop >= 22 && beaconTop <= viewport.height - 22);
   }

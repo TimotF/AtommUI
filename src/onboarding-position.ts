@@ -10,8 +10,20 @@ export function positionOnboarding(target: OnboardingRect, viewport: { width: nu
   // Reserve the largest beacon (44px on touch screens) and clearance for the arrow and focus outline.
   const beaconRadius = 22;
   const clearance = beaconRadius + 8;
-  const beaconLeft = clamp(target.right - 4, beaconRadius, viewport.width - beaconRadius);
-  const beaconTop = clamp(target.top - 4, beaconRadius, viewport.height - beaconRadius);
+  const edgeX = clamp(target.right - 4, beaconRadius, viewport.width - beaconRadius);
+  const edgeY = clamp(target.top - 4, beaconRadius, viewport.height - beaconRadius);
+  const beaconGap = beaconRadius + 4;
+  const beaconPositions = [
+    { left: edgeX, top: target.top - beaconGap },
+    { left: target.right + beaconGap, top: edgeY },
+    { left: target.left - beaconGap, top: edgeY },
+    { left: edgeX, top: target.bottom + beaconGap },
+  ];
+  // Keep the entire highlighted control usable while the guide is open or collapsed.
+  const beacon = beaconPositions.find(({ left, top }) =>
+    left >= beaconRadius && left <= viewport.width - beaconRadius &&
+    top >= beaconRadius && top <= viewport.height - beaconRadius);
+  const { left: beaconLeft, top: beaconTop } = beacon ?? { left: edgeX, top: edgeY };
   const rightEdge = Math.max(target.right + gap, beaconLeft + clearance);
   const leftEdge = Math.min(target.left - gap, beaconLeft - clearance);
   const bottomEdge = Math.max(target.bottom + gap, beaconTop + clearance);
