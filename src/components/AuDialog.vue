@@ -4,10 +4,14 @@ import {VDialog} from 'vuetify/components/VDialog';
 import {compactProfileKey} from '../profile.js';
 import AuButton from './AuButton.vue';
 import AuIcon from './AuIcon.vue';
-const props=withDefaults(defineProps<{modelValue:boolean;title:string;text?:string;persistent?:boolean;maxWidth?:number;framed?:boolean;native?:boolean;closeLabel?:string}>(),{persistent:false,maxWidth:420,framed:false});
+const props=withDefaults(defineProps<{modelValue:boolean;title:string;text?:string;persistent?:boolean;maxWidth?:number;framed?:boolean;native?:boolean;closeLabel?:string;appearance?:'reference'}>(),{persistent:false,framed:false});
 const emit=defineEmits<{'update:modelValue':[value:boolean]}>();
 const compact=inject(compactProfileKey,()=>false),id=useId();
-const classes=computed(()=>['au-overlay','au-dialog-overlay',compact()?'au-profile-compact':''].filter(Boolean).join(' '));
+const reference=computed(()=>props.native&&props.framed&&props.appearance==='reference');
+const maxWidth=computed(()=>props.maxWidth??(reference.value?480:420));
+const classes=computed(()=>[
+ 'au-overlay','au-dialog-overlay',compact()?'au-profile-compact':'',reference.value?'au-dialog-reference':'',
+].filter(Boolean).join(' '));
 const dialog=ref<HTMLDialogElement|null>(null);
 const scrollBody=ref<HTMLElement|null>(null);
 function bindDialog(element:unknown){if(props.native)dialog.value=element as HTMLDialogElement|null;}
@@ -34,10 +38,10 @@ function wrapTab(event:KeyboardEvent){
 let pressedBackdrop=false;
 const bindings=computed(()=>props.native?{
  class:[classes.value,'au-dialog-native'],
- style:{'--au-dialog-width':props.maxWidth+'px'},
+ style:{'--au-dialog-width':maxWidth.value+'px'},
  role:'dialog','aria-modal':true,
 }:{
- modelValue:props.modelValue,persistent:props.persistent,maxWidth:props.maxWidth,
+ modelValue:props.modelValue,persistent:props.persistent,maxWidth:maxWidth.value,
  opacity:props.framed?.7:undefined,transition:props.framed?false:undefined,contentClass:classes.value,
 });
 const listeners=computed(()=>props.native?{
@@ -77,6 +81,9 @@ watch(()=>props.modelValue,(open,wasOpen)=>{
 
 <style>
 .au-overlay.au-dialog-overlay.au-dialog-native { background:var(--color-bg-default); color:var(--color-text-primary); width:var(--au-dialog-width,480px); max-width:calc(100% - 32px); max-height:calc(100dvh - 32px); padding:0; border:0; border-radius:12px; box-shadow:0 12px 40px rgb(11 11 13 / .18); overflow:hidden; }
+.au-overlay.au-dialog-overlay.au-dialog-native.au-dialog-reference { box-shadow:0 40px 80px rgb(11 11 13 / .06),0 2px 8px rgb(11 11 13 / .06); }
+.au-dialog-native.au-dialog-reference .au-dialog-body { padding:12px 24px; }
+.au-overlay.au-dialog-native.au-dialog-reference > .au-dialog-card { box-shadow:none; }
 .au-dialog-native::backdrop { background:rgb(0 0 0 / .7); }
 .au-dialog-native > .au-dialog-card { border:0; border-radius:inherit; box-shadow:none; max-height:calc(100dvh - 32px); }
 .au-dialog-native .au-dialog-body { overscroll-behavior:contain; }

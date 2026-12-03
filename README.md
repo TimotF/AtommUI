@@ -592,3 +592,5 @@ their drawing. Pointer appearance and drawing bounds do not change. Enabled
 compact-profile text fields keep placeholder text in the secondary text colour
 at full opacity, including automatically derived values; disabled fields and
 the non-compact profile keep their existing placeholder appearance.
+
+Use `<AuDialog native framed appearance="reference">` for an Atomm reference dialog. This option sets the default width to 480 px and uses the reference shadow and 12 × 24 px body padding. The default appearance of existing dialogs is preserved.

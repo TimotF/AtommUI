@@ -93,3 +93,22 @@ test('a scrollable text body stays in the native dialog tab order',async({page},
  await expect(dialog).toHaveCount(0);
  await expect(trigger).toBeFocused();
 });
+
+test('the reference dialog uses the native shell tokens only when opted in',async({page})=>{
+ const trigger=page.getByRole('button',{name:'Dialog',exact:true});
+ const dialog=page.locator('dialog:modal');
+ const body=dialog.locator('.au-dialog-body');
+ await page.goto('/tests/fixtures/review.html?native-dialog');
+ await trigger.click();
+ await expect(body).toHaveCSS('padding','16px 24px');
+ await expect(dialog).toHaveCSS('box-shadow','rgba(11, 11, 13, 0.18) 0px 12px 40px 0px');
+ await page.goto('/tests/fixtures/review.html?native-dialog&reference-dialog');
+ await trigger.click();
+ await expect(dialog).toHaveCSS('width','480px');
+ await expect(body).toHaveCSS('padding','12px 24px');
+ await expect(dialog).toHaveCSS('box-shadow','rgba(11, 11, 13, 0.06) 0px 40px 80px 0px, rgba(11, 11, 13, 0.06) 0px 2px 8px 0px');
+ await expect(dialog.locator('.au-dialog-card')).toHaveCSS('box-shadow','none');
+ await page.keyboard.press('Escape');
+ await expect(dialog).toHaveCount(0);
+ await expect(trigger).toBeFocused();
+});
